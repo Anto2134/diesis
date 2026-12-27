@@ -8,4 +8,4 @@ Learn music a few minutes a day: the basics, ear training, guitar and other inst
 
 Languages: Italian is complete. English, French, Spanish and German currently include the basics, ear training and beginner guitar.
 
-Found a problem? In the app, open the last tab (You) and tap the feedback button.
+Found a problem? In the app, go to the You tab and tap "Tell me what’s wrong".
