@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Diesis, impara la musica</title>
+<meta name="claude:search" content="App in italiano per imparare la musica da zero con lezioni di pochi minuti: basi, orecchio, canto, chitarra classica, ukulele, basso, flauto dolce, pianoforte, batteria e composizione. Un percorso a tappe disegnato come un pentagramma, con punti, serie di giorni e ripasso degli errori. Comprende accordatore, metronomo, accordi, tastiera e canzoni con testo e accordi. Corso di musica, teoria musicale, ear training, chitarra e piano.">
+<meta name="description" content="Impara la musica da zero, qualche minuto al giorno: basi, orecchio, canto, chitarra classica, ukulele, basso, flauto dolce, pianoforte, batteria e composizione. Gratis, senza account.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d23a22">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<link rel="stylesheet" href="css/app.css">
+</head><body>
+<main id="app"><p style="padding:24px">Carico le lezioni…</p></main>
+<nav id="nav" aria-label="Sezioni" hidden>
+<a href="#percorso"><svg class="i" viewBox="0 0 24 24"><path d="M12 6.500c-2-1.500-5-2-8-1.500v13c3-.5 6 0 8 1.500c2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg>Impara</a>
+<a href="#ripasso"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5"/></svg>Allenati</a>
+<a href="#strumenti"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V6l10-2v11"/><ellipse cx="6.500" cy="18" rx="2.800" ry="2.200"/><ellipse cx="16.500" cy="15" rx="2.800" ry="2.200"/></svg>Suona</a>
+<a href="#profilo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Tu</a>
+</nav>
+<noscript><p style="padding:24px">Per usare Diesis serve JavaScript attivo nel browser.</p></noscript>
+<script>
+/* sceglie la lingua: quella scelta a mano, poi quella del telefono; chi usava già l'app resta in italiano */
+(function(){var V={"en": ["Learn", "Practice", "Play", "You", "Loading the lessons…", "Diesis, learn music"], "fr": ["Apprendre", "S’entraîner", "Jouer", "Profil", "Chargement des leçons…", "Diesis, apprends la musique"], "es": ["Aprende", "Practica", "Toca", "Tú", "Cargando las lecciones…", "Diesis, aprende música"], "de": ["Lernen", "Üben", "Spielen", "Du", "Lektionen werden geladen …", "Diesis, Musik lernen"]},M={"en": ["contenuti/basi-avanzate.js", "contenuti/orecchio-avanzato.js", "contenuti/canto.js", "contenuti/canto-avanzato.js", "contenuti/chitarra-avanzata.js", "contenuti/ukulele.js", "contenuti/basso.js", "contenuti/flauto.js", "contenuti/piano.js", "contenuti/piano-avanzato.js", "contenuti/batteria.js", "contenuti/batteria-avanzata.js", "contenuti/comporre.js"], "fr": ["contenuti/basi-avanzate.js", "contenuti/orecchio-avanzato.js", "contenuti/canto.js", "contenuti/canto-avanzato.js", "contenuti/chitarra-avanzata.js", "contenuti/ukulele.js", "contenuti/basso.js", "contenuti/flauto.js", "contenuti/piano.js", "contenuti/piano-avanzato.js", "contenuti/batteria.js", "contenuti/batteria-avanzata.js", "contenuti/comporre.js"], "es": ["contenuti/basi-avanzate.js", "contenuti/orecchio-avanzato.js", "contenuti/canto.js", "contenuti/canto-avanzato.js", "contenuti/chitarra-avanzata.js", "contenuti/ukulele.js", "contenuti/basso.js", "contenuti/flauto.js", "contenuti/piano.js", "contenuti/piano-avanzato.js", "contenuti/batteria.js", "contenuti/batteria-avanzata.js", "contenuti/comporre.js"], "de": ["contenuti/basi-avanzate.js", "contenuti/orecchio-avanzato.js", "contenuti/canto.js", "contenuti/canto-avanzato.js", "contenuti/chitarra-avanzata.js", "contenuti/ukulele.js", "contenuti/basso.js", "contenuti/flauto.js", "contenuti/piano.js", "contenuti/piano-avanzato.js", "contenuti/batteria.js", "contenuti/batteria-avanzata.js", "contenuti/comporre.js"]},F=["js/musica.js", "js/segni.js", "js/disegni.js", "js/suono.js", "js/udito.js", "js/dati.js", "js/passi.js", "contenuti/basi.js", "contenuti/basi-avanzate.js", "contenuti/orecchio.js", "contenuti/orecchio-avanzato.js", "contenuti/canto.js", "contenuti/canto-avanzato.js", "contenuti/chitarra.js", "contenuti/chitarra-avanzata.js", "contenuti/ukulele.js", "contenuti/basso.js", "contenuti/flauto.js", "contenuti/piano.js", "contenuti/piano-avanzato.js", "contenuti/batteria.js", "contenuti/batteria-avanzata.js", "contenuti/comporre.js", "contenuti/canzoni.js", "js/strumenti.js", "js/giochi.js", "js/extra.js", "js/canzoni.js", "js/mie.js", "js/laboratorio.js", "js/aiuti.js", "js/pareri.js", "js/app.js"],L='';try{L=localStorage.getItem('diesis-lingua')||'';if(!L&&localStorage.getItem('diesis-v1'))L='it'}catch(e){}
+if(!L){var n=navigator.languages||[navigator.language||''];for(var i=0;i<n.length&&!L;i++){var c=n[i].slice(0,2).toLowerCase();if(c==='it'||V[c])L=c}L=L||'en';try{localStorage.setItem('diesis-lingua',L)}catch(e){}}
+if(L!=='it'&&!V[L])L='it';window.LINGUA=L;document.documentElement.lang=L;
+window.cambiaLingua=function(l){try{localStorage.setItem('diesis-lingua',l)}catch(e){}location.reload()};
+if(V[L]){var a=document.querySelectorAll('#nav a');for(var j=0;j<a.length;j++)a[j].lastChild.textContent=V[L][j];document.querySelector('#app p').textContent=V[L][4];document.title=V[L][5];var w=document.querySelector('link[rel=manifest]');if(w)w.setAttribute('href',L+'/manifest.webmanifest')}
+F.forEach(function(f){if(V[L]&&M[L].indexOf(f)>=0)return;var s=document.createElement('script');s.src=(L==='it'?'':L+'/')+f;s.async=false;document.body.appendChild(s)})})();
+</script>
+</body></html>
