@@ -26,10 +26,10 @@ const Corsi = window.Corsi = {
 function impronta(p) { const s = p._c + JSON.stringify(p, (k, v) => k[0] === '_' ? undefined : v); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
 
 /* scelte del dispositivo: non si cancellano con i progressi e non passano da un dispositivo all'altro */
-const personali = () => ({ sblocca: S.sblocca, effetti: S.effetti, suono: S.suono, via: S.via, tema: S.tema, grande: S.grande, manc: S.manc, sigle: S.sigle, leggi: S.leggi, midi: S.midi, contaMic: S.contaMic, dit: S.dit });
+const personali = () => ({ sblocca: S.sblocca, effetti: S.effetti, suono: S.suono, via: S.via, tema: S.tema, grande: S.grande, manc: S.manc, sigle: S.sigle, leggi: S.leggi, midi: S.midi, contaMic: S.contaMic, dit: S.dit, intro: S.intro, casa: S.casa });
 const giorno = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const prima = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - n); return giorno(d); };
-const VUOTO = () => ({ les: {}, ver: {}, gg: {}, rip: {}, corso: '', ob: 3, sblocca: false, effetti: true, ses: null, bpm: 60, bar: 4, azz: 0, suono: 0, via: 'diretto', rec: {}, brani: {}, tr: [], ab: {}, voce: 0, tema: '', grande: false, manc: false, sigle: 'it', prog: null, canz: {}, lab: {}, mie: {}, leggi: false, midi: 0, contaMic: false, dit: 'b' });
+const VUOTO = () => ({ les: {}, ver: {}, gg: {}, rip: {}, corso: '', ob: 3, sblocca: false, effetti: true, ses: null, bpm: 60, bar: 4, azz: 0, suono: 0, via: 'diretto', rec: {}, brani: {}, tr: [], ab: {}, voce: 0, tema: '', grande: false, manc: false, sigle: 'it', prog: null, canz: {}, lab: {}, mie: {}, leggi: false, midi: 0, contaMic: false, dit: 'b', intro: 0, casa: 0 });
 let S = VUOTO();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(CHIAVE) || '{}') }; } catch (e) {}
 for (const k of ['les', 'ver', 'gg', 'rip', 'rec', 'brani', 'ab', 'canz', 'lab', 'mie']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};

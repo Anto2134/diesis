@@ -83,6 +83,10 @@ function elettrico(m, sr) { const f = M.hz(m), N = Math.floor(sr * 3), d = new F
 /* flauto dolce: quasi un suono puro, con un po' di soffio. Le note si scrivono un'ottava sotto il suono reale */
 function flauto(m, sr) { const f = M.hz(m + 12), N = Math.floor(sr * 4), d = new Float32Array(N), rn = casuale(m + 11); let fa = 0, b1 = 0, b2 = 0; const w = 2 * Math.PI * f / sr, r = .985; for (let i = 0; i < N; i++) { const t = i / sr; fa += w * (1 + .0012 * Math.sin(2 * Math.PI * 4.6 * t) - .012 * Math.exp(-t * 45)); const x = rn() * (.05 + .25 * Math.exp(-t * 60)), y = x + 2 * r * Math.cos(w) * b1 - r * r * b2; b2 = b1; b1 = y; d[i] = Math.sin(fa) + .16 * Math.sin(2 * fa) + .1 * Math.sin(3 * fa) + .02 * Math.sin(4 * fa) + y * .02 + x * .12; } return finisci(d, sr, .035, .5); }
 function puro(m, sr) { const w = 2 * Math.PI * M.hz(m) / sr, N = Math.floor(sr * 2.4), d = new Float32Array(N); for (let i = 0; i < N; i++) d[i] = Math.sin(w * i) * Math.exp(-.4 * i / sr); return finisci(d, sr, .03, .5); }
+/* marimba: legno morbido, breve. È il suono dell'app quando risponde */
+function marimba(m, sr) { const f = M.hz(m), N = Math.floor(sr * 1.1), d = new Float32Array(N), w = 2 * Math.PI * f / sr, k = 5 + f / 220; for (let i = 0; i < N; i++) { const t = i / sr; d[i] = Math.sin(w * i) * Math.exp(-t * k) + (f * 4 < sr / 2 ? .34 * Math.sin(w * 3.93 * i) * Math.exp(-t * k * 3.4) : 0) + (f * 9.2 < sr / 2 ? .1 * Math.sin(w * 9.2 * i) * Math.exp(-t * 60) : 0); } return finisci(d, sr, .002, .62); }
+/* campanellino: per i festeggiamenti */
+function campana(m, sr) { const f = M.hz(m), N = Math.floor(sr * 1.8), d = new Float32Array(N), w = 2 * Math.PI * f / sr; for (let i = 0; i < N; i++) { const t = i / sr; d[i] = Math.sin(w * i) * Math.exp(-t * 3.2) + (f * 2.76 < sr / 2 ? .4 * Math.sin(w * 2.76 * i) * Math.exp(-t * 6) : 0) + (f * 5.4 < sr / 2 ? .15 * Math.sin(w * 5.4 * i) * Math.exp(-t * 12) : 0); } return finisci(d, sr, .003, .4); }
 /* voce guida per il canto: vocale morbida, tenuta */
 function voce(m, sr) { const f = M.hz(m), N = Math.floor(sr * 4.5), d = new Float32Array(N), am = []; for (let h = 1; h <= 16 && f * h < 5000; h++) { const x = f * h; am.push((Math.exp(-(((x - 650) / 260) ** 2)) + .7 * Math.exp(-(((x - 1080) / 300) ** 2)) + .22 * Math.exp(-(((x - 2700) / 500) ** 2)) + .3 / h) / Math.sqrt(h)); } let fa = 0; for (let i = 0; i < N; i++) { const t = i / sr; fa += 2 * Math.PI * f * (1 + .004 * Math.sin(2 * Math.PI * 5 * t) * Math.min(1, t)) / sr; let s = 0; for (let h = 0; h < am.length; h++) s += am[h] * Math.sin(fa * (h + 1)); d[i] = s; } return finisci(d, sr, .07, .5); }
 function finisci(d, sr, att, liv) { const N = d.length; let mx = 1e-9; for (let i = 0; i < N; i++) { const t = i / sr, r = (N - i) / sr; if (t < att) d[i] *= t / att; if (r < .25) d[i] *= r / .25; const a = Math.abs(d[i]); if (a > mx) mx = a; } const g = liv / mx; for (let i = 0; i < N; i++) d[i] *= g; return d; }
@@ -97,7 +101,7 @@ function colpo(k, sr) {
       else s = hp * .75 * Math.exp(-t * 62); }
     d[i] = s * Math.min(1, i / (sr * .0008)) * Math.min(1, (N - i) / (sr * .006)); } return d;
 }
-const FABBRICA = { piano, chitarra: corda, ukulele: corda, puro, basso, elettrico, flauto, voce }, timbro = s => s === 'basso' ? 'elettrico' : s || 'piano'; /* 'basso' nelle lezioni è il basso elettrico; quello rotondo resta alle basi */
+const FABBRICA = { piano, chitarra: corda, ukulele: corda, puro, basso, elettrico, flauto, voce, marimba, campana }, timbro = s => s === 'basso' ? 'elettrico' : s || 'piano'; /* 'basso' nelle lezioni è il basso elettrico; quello rotondo resta alle basi */
 /* chiave: 'piano:60', 'cassa', 'clicF'… */
 function campione(k) { let d = campi.get(k); if (d) return d; if (campi.size > 70) { const v = campi.keys().next().value; campi.delete(v); tamponi.delete(v); } const [s, m] = k.split(':'); d = m === undefined ? colpo(s, freq()) : (FABBRICA[s] || piano)(+m, freq()); campi.set(k, d); return d; }
 function tampone(k) { let b = tamponi.get(k); if (!b) { const d = campione(k); b = ctx.createBuffer(1, d.length, ctx.sampleRate); b.getChannelData(0).set(d); tamponi.set(k, b); } return b; }
@@ -111,7 +115,8 @@ function mescola(ev, dur, anello) {
 }
 const adesso = () => via === 'file' ? performance.now() / 1000 : audio().currentTime, tace = s => { mutoFino = Math.max(mutoFino, performance.now() + s * 1000); };
 function suonaFile(d, sr, ripeti) { if (elFile.dataset.u) URL.revokeObjectURL(elFile.dataset.u); const u = wav(d, sr); elFile.dataset.u = u; elFile.dataset.k = 1; elFile.loop = !!ripeti; elFile.src = u; traccia = { d, sr }; avvia(elFile); }
-function sorgente(k, t, v, l) { const c = ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = tampone(k); s.connect(g).connect(uscita()); g.gain.setValueAtTime(v, t); s.start(t); if (l) { g.gain.setValueAtTime(v, t + l); g.gain.linearRampToValueAtTime(0, t + l + .09); s.stop(t + l + .1); } vivi.push(s); s.onended = () => { vivi = vivi.filter(x => x !== s); }; }
+/* solo: un effetto breve, che finisce anche se si passa alla schermata dopo */
+function sorgente(k, t, v, l, solo) { const c = ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = tampone(k); s.connect(g).connect(uscita()); g.gain.setValueAtTime(v, t); s.start(t); if (l) { g.gain.setValueAtTime(v, t + l); g.gain.linearRampToValueAtTime(0, t + l + .09); s.stop(t + l + .1); } if (solo) return; vivi.push(s); s.onended = () => { vivi = vivi.filter(x => x !== s); }; }
 /* suona gli eventi; inizio(T0) riceve l'istante zero sull'orologio di ora() */
 function programma(ev, dur, inizio, attesa = .12) {
   pronto(); tace(dur + attesa + .3);
@@ -146,7 +151,31 @@ function suona(a, passo, fine) {
 let prep = 0;
 function prepara(lista) { clearTimeout(prep); const q = [...new Set(lista.filter(a => a && (a.seq || a.ritmo)).flatMap(a => eventi(a).ev.map(e => e[1])))].filter(k => !campi.has(k)).slice(0, 24), giro = () => { const k = q.shift(); if (!k || (via !== 'file' && !ctx)) return; campione(k); prep = setTimeout(giro, 25); }; prep = setTimeout(giro, 400); }
 function zitto() { vivi.forEach(s => { try { s.stop(); } catch (e) {} }); vivi = []; if (elFile && !elFile.paused) elFile.pause(); if (elFile) elFile.loop = false; mutoFino = 0; tempi.forEach(clearInterval); tempi = []; const f = sospeso; sospeso = null; if (f) f(); }
-function esito(ok) { if (ok) { pronto(); if (via === 'file') { suonaFile(mescola([[0, 'puro:79', .4, .1], [.1, 'puro:84', .4, .24]], .6), SRF); tace(.6); } else { const t = ctx.currentTime + .01; sorgente('puro:79', t, .4, .1); sorgente('puro:84', t + .1, .4, .24); tace(.6); } } else subito('legno', .5); }
+/* ---------- i suoni dell'app: risposte, tocchi, festeggiamenti ---------- */
+/* eventi [secondi, chiave, volume, durata]. "legno" e tamburi non hanno altezza: servono dove una nota confonderebbe l'orecchio */
+const SCALA = [72, 74, 76, 79, 81, 84, 86, 88, 91], su = (l, passo, st, v, da = 0) => l.map((m, i) => [da + i * passo, st + ':' + m, v, .5]);
+const EFFETTI = {
+  giusto: k => { const i = Math.min(6, Math.max(0, (k || 1) - 1)); return [[0, 'marimba:' + SCALA[i], .5, .4], [.09, 'marimba:' + SCALA[i + 2], .6, .7]]; },
+  giustoN: () => [[0, 'legno', .3], [.1, 'legno', .55]],
+  sbagliato: () => [[0, 'marimba:57', .5, .4], [.13, 'marimba:53', .5, .6]],
+  sbagliatoN: () => [[0, 'cassa', .4]],
+  fila: () => su([79, 84, 88, 91], .06, 'campana', .4),
+  tocco: () => [[0, 'marimba:76', .16, .2]],
+  apri: () => [...su([60, 67, 72], .1, 'marimba', .5), [.32, 'marimba:76', .5, .8], [.32, 'campana:84', .22, 1.2]],
+  fine: () => [...su([67, 72, 76], .11, 'marimba', .6), ...[60, 67, 72, 76, 79].map(m => [.36, 'piano:' + m, .36, 1.5]), [.36, 'marimba:79', .5, .9], [.5, 'campana:91', .22, 1.2]],
+  perfetta: () => [...su([67, 72, 76, 79, 84], .09, 'marimba', .6), ...[60, 67, 72, 76].map(m => [.48, 'piano:' + m, .4, 1.8]), ...su([84, 88, 91, 96], .07, 'campana', .3, .5)],
+  vittoria: () => [[0, 'cassa', .5], [.12, 'rullante', .22], [.2, 'rullante', .28], [.28, 'rullante', .34], ...su([67, 67, 72], .14, 'marimba', .6, .05), ...[53, 60, 65, 69].map(m => [.5, 'piano:' + m, .4, .5]), ...[55, 62, 67, 71].map(m => [.85, 'piano:' + m, .4, .5]), ...[48, 60, 67, 72, 76].map(m => [1.2, 'piano:' + m, .4, 1.8]), [1.2, 'cassa', .5], [1.2, 'piatto', .4], ...su([84, 88, 91, 96], .08, 'campana', .3, 1.22)],
+  medaglia: () => su([76, 81, 88], .08, 'campana', .38),
+  peccato: () => [[0, 'marimba:64', .5, .5], [.2, 'marimba:62', .5, .5], [.4, 'marimba:60', .5, .9]]
+};
+/* non ferma quello che sta già suonando; in modo "file" usa gli elementi già sbloccati dei suoni brevi */
+function effetto(nome, k) {
+  if (!EFFETTI[nome]) return; const ev = EFFETTI[nome](k), dur = Math.max(...ev.map(e => e[0] + (e[3] || .3))) + .25; pronto(); tace(dur);
+  if (via === 'file') { const kk = nome + '|' + (k || ''); let u = files.get(kk); if (!u) { u = wav(mescola(ev, dur), SRF); files.set(kk, u); } const e = banda[turno = (turno + 1) % banda.length]; e.dataset.k = 1; e.src = u; avvia(e); return; }
+  const t = ctx.currentTime + .01; ev.forEach(e => sorgente(e[1], t + e[0], e[2], e[3], dur < 1.3));
+}
+/* i suoni delle risposte si calcolano prima, così arrivano subito */
+function preparaEffetti() { const q = [...new Set(['giusto', 'sbagliato', 'tocco'].flatMap(n => [1, 2, 3].flatMap(k => EFFETTI[n](k).map(e => e[1]))))], giro = () => { const k = q.shift(); if (!k) return; if (via === 'file' || ctx) campione(k); setTimeout(giro, 40); }; setTimeout(giro, 700); }
 
 /* ---------- basi in ripetizione ---------- */
 /* eventi di un giro intero lungo dur; volta(secondi dall'inizio del giro) mentre suona */
@@ -219,7 +248,7 @@ window.Suono = {
   stato: () => ({ via, stato: ctx ? ctx.state : 'spento', hz: ctx ? ctx.sampleRate : 0, t: ctx ? +ctx.currentTime.toFixed(2) : 0, sessione: navigator.audioSession ? navigator.audioSession.type : 'assente', file: elFile ? (elFile.error ? 'errore ' + elFile.error.code : elFile.paused ? 'fermo' : 'suona') + ' ' + elFile.currentTime.toFixed(2) : 'no', muto: elMuto ? (elMuto.paused ? 'fermo' : 'attivo') : 'no' }),
   /* quanto forte sta suonando l'app adesso, 0-1 */
   misura() { if (via === 'file') return () => { if (!traccia || !elFile || elFile.paused) return 0; const o = Math.floor(elFile.currentTime * traccia.sr); let m = 0; for (let i = o; i < o + 400 && i < traccia.d.length; i++) m = Math.max(m, Math.abs(traccia.d[i])); return m; }; audio(); const a = ctx.createAnalyser(); a.fftSize = 512; uscita().connect(a); const b = new Float32Array(512); return () => { a.getFloatTimeDomainData(b); let m = 0; for (const x of b) m = Math.max(m, Math.abs(x)); return m; }; },
-  prepara, eventi, programma, mescola, campione, nota, suona, zitto, esito, base, metro, mic, altezza, erroreMic, livello,
+  prepara, eventi, programma, mescola, campione, nota, suona, zitto, effetto, preparaEffetti, base, metro, mic, altezza, erroreMic, livello,
   legno: v => subito('legno', v), tamburo: (k, v) => subito(k, v),
   /* un file audio con gli eventi dati */
   fileWav: (ev, dur) => { audio(); return wavBlob(mescola(ev, dur), freq()); },
