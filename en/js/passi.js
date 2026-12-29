@@ -88,13 +88,20 @@ manico(el, p, api) {
     if (s === p.pos[i][0] && t === p.pos[i][1]) { fatti.push([s, t]); const pt = $$('.punti i', el)[i]; if (pt) pt.classList.add('f'); i++; draw(); if (i === n) api.fine({ ok: err === 0 || err === 1 && n > 4, testo: p.perche || p.pos.map(q => `${nm(M.midiCorda(...q))}: string ${q[0]}, ${q[1] ? `fret ${q[1]}` : 'open'}`).join('. ') + '.' }); }
     else { err++; if (err >= 2) { const q = p.pos[i]; draw(q); api.fine({ ok: false, testo: `You tapped string ${s}, ${t ? `fret ${t}` : 'open'}. We were looking for <strong>string ${q[0]}, ${q[1] ? `fret ${q[1]}` : 'open'}</strong>.` }); } else { const h = $('h1', el); let a = $('.aiuto', el); if (!a) { h.insertAdjacentHTML('afterend', '<p class="aiuto"></p>'); a = $('.aiuto', el); } a.innerHTML = `That’s string ${s}, ${t ? `fret ${t}` : 'open'}. Try once more.`; } } };
 },
+/* le coppie restano scelte e si possono cambiare: si giudica solo con Controlla. Un numero uguale unisce i due lati */
 abbina(el, p, api) {
-  const sx = mischia(p.coppie.map((_, i) => i)), dx = mischia(p.coppie.map((_, i) => i)); let a = null, fatti = 0, err = 0, let_ = 0;
-  const v = (o, i, c) => `<button data-c="${c}" data-i="${i}" aria-pressed="false">${typeof o === 'string' ? o : o.fig ? D.figura({ muto: true, ...o.fig }) : ICO.suona + 'Sound ' + 'ABCDE'[let_++]}</button>`;
-  el.innerHTML = `<h1>${p.d || 'Match the pairs'}</h1><div class="abb">${sx.map((i, r) => [v(p.coppie[i][0], i, 0), v(p.coppie[dx[r]][1], dx[r], 1)]).flat().join('')}</div>`;
-  $$('.abb button', el).forEach(b => { b.onclick = () => { if (api.chiuso) return; const o = p.coppie[b.dataset.i][b.dataset.c]; if (o.audio) A.suona(o.audio); if (!a || a.dataset.c === b.dataset.c) { if (a) a.setAttribute('aria-pressed', false); a = a === b ? null : b; if (a) a.setAttribute('aria-pressed', true); return; }
-    const x = a; a = null; x.setAttribute('aria-pressed', false); if (x.dataset.i === b.dataset.i) { [x, b].forEach(q => { q.style.background = 'var(--si-f)'; setTimeout(() => q.classList.add('fatto'), 300); q.disabled = true; }); if (++fatti === p.coppie.length) setTimeout(() => api.fine({ ok: err <= 1, testo: err ? `You got ${err} ${err === 1 ? 'match' : 'matches'} wrong.` + (p.perche ? ' ' + p.perche : '') : p.perche || '' }), 450); }
-    else { err++; [x, b].forEach(q => { q.style.background = 'var(--no-f)'; setTimeout(() => { q.style.background = ''; }, 450); }); } }; });
+  const n = p.coppie.length, sx = mischia(p.coppie.map((_, i) => i)), dx = mischia(p.coppie.map((_, i) => i)), con = {}; let a = null, let_ = 0;
+  const v = (o, i, c) => `<button data-c="${c}" data-i="${i}" aria-pressed="false">${typeof o === 'string' ? `<span>${o}</span>` : o.fig ? D.figura({ muto: true, ...o.fig }) : ICO.suona + 'Sound ' + 'ABCDE'[let_++]}</button>`;
+  el.innerHTML = `<h1>${p.d || 'Match the pairs'}</h1><p class="aiuto">${p.coppie.flat().some(o => o.audio) ? 'Listen as many times as you like, then join the pairs.' : 'Tap two boxes to join them.'}</p><div class="abb">${sx.map((i, r) => [v(p.coppie[i][0], i, 0), v(p.coppie[dx[r]][1], dx[r], 1)]).flat().join('')}</div>`;
+  /* con: indice a sinistra -> indice a destra. Il numero della coppia è la riga a sinistra */
+  const B = (c, i) => $(`.abb [data-c="${c}"][data-i="${i}"]`, el), sin = d => Object.keys(con).find(k => con[k] === d);
+  const segna = (b, k) => { const o = $('.nc', b); if (o && o.textContent === String(k + 1)) return; if (o) o.remove(); if (k < 0) { delete b.dataset.k; return; } b.dataset.k = k; b.insertAdjacentHTML('beforeend', `<b class="nc">${k + 1}</b>`); };
+  const draw = () => { sx.forEach((i, r) => segna(B(0, i), i in con ? r : -1)); dx.forEach(d => { const k = sin(d); segna(B(1, d), k === undefined ? -1 : sx.indexOf(+k)); }); $$('.abb button', el).forEach(b => b.setAttribute('aria-pressed', b === a)); api.pronto(Object.keys(con).length === n); };
+  $$('.abb button', el).forEach(b => { b.onclick = () => { const o = p.coppie[b.dataset.i][b.dataset.c]; if (o.audio) A.suona(o.audio); if (api.chiuso) return; if (!a || a.dataset.c === b.dataset.c) { a = b; return draw(); }
+    const [l, d] = (a.dataset.c === '0' ? [a, b] : [b, a]).map(x => +x.dataset.i), prima = con[l], altro = sin(d); a = null; if (altro !== undefined && +altro !== l) { if (prima === undefined) delete con[altro]; else con[altro] = prima; } con[l] = d; draw(); }; });
+  return () => { const ug = (l, d) => l === d || JSON.stringify(p.coppie[l][1]) === JSON.stringify(p.coppie[d][1]), ok = sx.filter(i => ug(i, con[i])).length; a = null; draw(); sx.forEach(i => { const g = ug(i, con[i]) ? 'giusta' : 'errata'; B(0, i).classList.add(g); B(1, con[i]).classList.add(g); });
+    if (ok < n) setTimeout(() => { sx.forEach(i => { if (!ug(i, con[i])) con[i] = i; }); if (!el.isConnected) return; sx.forEach((i, r) => { segna(B(0, i), r); segna(B(1, con[i]), r); }); }, 700);
+    return { ok: ok === n, testo: ok === n ? p.perche || '' : `Correct pairs: ${ok} out of ${n}. Matching numbers now show the right ones. ${p.perche || ''}` }; };
 },
 ordina(el, p, api) {
   const tess = mischia([...p.giusto, ...(p.extra || [])].map((t, i) => ({ t, i }))); const messi = []; if (tess.map(x => x.t).join() === p.giusto.join() && tess.length > 1) tess.push(tess.shift());

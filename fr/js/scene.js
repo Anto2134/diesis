@@ -40,6 +40,11 @@ function schizzo(el, n = 9) {
   if (calmo() || !el || !el.getBoundingClientRect) return; const r = el.getBoundingClientRect(), s = document.createElement('div'); s.className = 'schizzo'; s.setAttribute('aria-hidden', 'true'); s.style.left = r.left + r.width / 2 + 'px'; s.style.top = Math.min(innerHeight - 90, Math.max(60, r.top + r.height / 2)) + 'px';
   s.innerHTML = [...Array(n)].map((_, i) => { const a = Math.PI * (1.08 + .84 * i / (n - 1)), l = 90 + (i * 53) % 70; return `<svg viewBox="0 0 24 24" style="--x:${Math.round(Math.cos(a) * l * 1.35)}px;--y:${Math.round(Math.sin(a) * l)}px;--g:${(i * 47) % 80 - 40}deg;color:${COL[i % 6]}">${NOTINA}</svg>`; }).join(''); document.body.append(s); setTimeout(() => s.remove(), 1000);
 }
+/* ogni cinque risposte giuste: il personaggio attraversa lo schermo. Non blocca i tocchi e sparisce da solo */
+function serie(c, n, punti) {
+  document.querySelectorAll('.festa-s').forEach(x => x.remove()); const s = document.createElement('div'); s.className = 'festa-s'; s.setAttribute('role', 'status');
+  s.innerHTML = `<div class="nastro">${amico(c, 'festa')}<p><b>${n} d’affilée !</b>+${punti} points</p></div>${calmo() ? '' : [...Array(10)].map((_, i) => `<svg class="sc-n" viewBox="0 0 24 24" aria-hidden="true" style="left:${(i * 31 + 6) % 96}%;animation-delay:${i * 47 % 380}ms;color:${COL[i % 6]}">${NOTINA}</svg>`).join('')}`; document.body.append(s); setTimeout(() => s.remove(), 1900);
+}
 const pioggia = (n = 26) => `<div class="coriandoli" aria-hidden="true">${[...Array(n)].map((_, i) => `<svg viewBox="0 0 24 24" style="left:${(i * 37 + 9) % 98}%;animation-delay:${i * 83 % 900}ms;animation-duration:${2200 + i * 131 % 1300}ms;color:${COL[i % 6]}">${NOTINA}</svg>`).join('')}</div>`;
 
 /* ---------- numeri che salgono ---------- */
@@ -50,7 +55,7 @@ function conta(els) {
 
 /* ---------- medaglie dei traguardi ---------- */
 /* forma, colore e segno: numeri dove il traguardo è un numero, altrimenti un personaggio */
-const MED = { prima: ['1', 0], dieci: ['10', 1], cinquanta: ['50', 2], cento: ['100', 4], 'tre-giorni': ['3', 1], settimana: ['7', 0], mese: ['30', 3], verifica: ['bandiera', 2], tutto: ['basi', 5], brano: ['chitarra', 0], repertorio: ['5', 3], lettore: ['20', 5], memoria: ['orecchio', 1], orologio: ['batteria', 2], mille: ['1000', 1], autore: ['comporre', 5], cantastorie: ['canto', 3], dettato: ['10', 4] };
+const MED = { prima: ['1', 0], dieci: ['10', 1], cinquanta: ['50', 2], cento: ['100', 4], 'tre-giorni': ['3', 1], settimana: ['7', 0], mese: ['30', 3], verifica: ['bandiera', 2], tutto: ['basi', 5], brano: ['chitarra', 0], repertorio: ['5', 3], lettore: ['20', 5], memoria: ['orecchio', 1], orologio: ['batteria', 2], mille: ['1000', 1], autore: ['comporre', 5], cantastorie: ['canto', 3], dettato: ['10', 4], 'fila-dieci': ['basi', 1], 'fila-trenta': ['batteria', 0] };
 function medaglia(id, presa = true) {
   const [s, k] = MED[id] || ['1', 0], c = presa ? COL[k] : 'var(--linea)', d = presa ? (k === 1 ? INK : '#fff') : 'var(--tenue)', giro = [...Array(96)].map((_, i) => { const a = i / 96 * Math.PI * 2, r = 44 + 2.6 * Math.cos(a * 14); return (i ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(1) + ' ' + (50 + r * Math.sin(a)).toFixed(1); }).join('') + 'z';
   const dentro = /^\d/.test(s) ? `<text x="50" y="${s.length > 3 ? 59 : s.length > 2 ? 61 : 64}" text-anchor="middle" style="fill:${d};font-size:${s.length > 3 ? 25 : s.length > 2 ? 32 : 40}px;font-weight:800">${s}</text>` : s === 'bandiera' ? `<path d="M38 74V28h28l-6 11 6 11H38" fill="none" stroke="${d}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : presa ? `<circle cx="50" cy="50" r="33" fill="${CREMA}"/><svg x="21" y="19" width="58" height="62" viewBox="-6 -8 212 226">${BANDA[s]('festa')}</svg>` : `<path d="M36 48h28v22H36zM41 48v-8a9 9 0 0 1 18 0v8" fill="none" stroke="${d}" stroke-width="5" stroke-linejoin="round"/>`;
@@ -90,5 +95,5 @@ async function cartolina({ corso, titolo, riga, serie }) {
   let y = scrivi(titolo, 950, 84, 700); y = scrivi(riga, y + 4, 50, 500); if (serie) scrivi(serie, y + 14, 50, 700, 1); g.font = '700 46px Rubik, sans-serif'; g.fillText('Diesis', L / 2, H - 56);
   return new Promise(r => k.toBlob(r, 'image/png'));
 }
-window.Scene = { cartolina, amico, onda, schizzo, pioggia, conta, medaglia, intro, copertina, suono, calmo };
+window.Scene = { serie, cartolina, amico, onda, schizzo, pioggia, conta, medaglia, intro, copertina, suono, calmo };
 })();

@@ -29,7 +29,7 @@ function impronta(p) { const s = p._c + JSON.stringify(p, (k, v) => k[0] === '_'
 const personali = () => ({ sblocca: S.sblocca, effetti: S.effetti, suono: S.suono, via: S.via, tema: S.tema, grande: S.grande, manc: S.manc, sigle: S.sigle, leggi: S.leggi, midi: S.midi, contaMic: S.contaMic, dit: S.dit, intro: S.intro, casa: S.casa });
 const giorno = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const prima = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - n); return giorno(d); };
-const VUOTO = () => ({ les: {}, ver: {}, gg: {}, rip: {}, corso: '', ob: 3, sblocca: false, effetti: true, ses: null, bpm: 60, bar: 4, azz: 0, suono: 0, via: 'diretto', rec: {}, brani: {}, tr: [], ab: {}, voce: 0, tema: '', grande: false, manc: false, sigle: 'it', prog: null, canz: {}, lab: {}, mie: {}, leggi: false, midi: 0, contaMic: false, dit: 'b', intro: 0, casa: 0 });
+const VUOTO = () => ({ les: {}, ver: {}, gg: {}, rip: {}, corso: '', ob: 3, sblocca: false, effetti: true, ses: null, bpm: 60, bar: 4, azz: 0, suono: 0, via: 'diretto', rec: {}, brani: {}, tr: [], ab: {}, voce: 0, tema: '', grande: false, manc: false, sigle: 'it', prog: null, canz: {}, lab: {}, mie: {}, leggi: false, midi: 0, contaMic: false, dit: 'b', intro: 0, casa: 0, fila: 0 });
 let S = VUOTO();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(CHIAVE) || '{}') }; } catch (e) {}
 for (const k of ['les', 'ver', 'gg', 'rip', 'rec', 'brani', 'ab', 'canz', 'lab', 'mie']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};

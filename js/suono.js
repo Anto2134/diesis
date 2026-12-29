@@ -160,6 +160,8 @@ const EFFETTI = {
   sbagliato: () => [[0, 'marimba:57', .5, .4], [.13, 'marimba:53', .5, .6]],
   sbagliatoN: () => [[0, 'cassa', .4]],
   fila: () => su([79, 84, 88, 91], .06, 'campana', .4),
+  serie: k => { const g = k >= 10 ? 1 : 0; return [...su([72, 76, 79, 84, ...(g ? [88, 91] : [])], .07, 'marimba', .55), ...[60, 67, 72, 76].map(m => [g ? .44 : .3, 'piano:' + m, .34, 1.1]), ...su([84, 88, 91, 96], .06, 'campana', .3, g ? .46 : .32)]; },
+  serieN: () => [[0, 'rullante', .18], [.08, 'rullante', .22], [.16, 'rullante', .28], [.24, 'rullante', .34], [.34, 'cassa', .5], [.34, 'piatto', .34]],
   tocco: () => [[0, 'marimba:76', .16, .2]],
   apri: () => [...su([60, 67, 72], .1, 'marimba', .5), [.32, 'marimba:76', .5, .8], [.32, 'campana:84', .22, 1.2]],
   fine: () => [...su([67, 72, 76], .11, 'marimba', .6), ...[60, 67, 72, 76, 79].map(m => [.36, 'piano:' + m, .36, 1.5]), [.36, 'marimba:79', .5, .9], [.5, 'campana:91', .22, 1.2]],
